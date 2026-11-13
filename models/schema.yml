@@ -1,0 +1,246 @@
+
+version: 2
+
+models:
+
+# Dimention address
+
+  - name: dim_address
+    description: >
+      It contains the address_id for each customer and the
+      customer_id asociated to this address. We have country key ISO abreviation
+      and date interval of residence effective_from to effective_to.
+
+    columns:
+      - name: ADDRESS_COUNTRY
+        description: >
+            "Country abreviation"
+        data_tests:
+          - not_null
+      - name: ADDRESS_ID
+        description: >
+            "Address id for every costumer"
+        data_tests:
+          - not_null
+      - name: CUSTOMER_ID
+        description: >
+            "The ID of the customer FK"
+        data_tests:
+          - not_null
+      - name: EFFECTIVE_FROM
+        description: >
+            "The first day in the address country ISO abbreviation"
+        data_tests:
+          - not_null
+      - name: EFFECTIVE_TO
+        description: >
+            "The last day in the address country ISO abbreviation"
+   
+
+  # Dim compliance flgs
+  
+  - name: dim_compliance_flag
+    description: >
+      compliance flags details.
+      contains a flad_id, flag_date, customer_id associated, flag_reason and outcome.
+
+    columns:
+      - name: CUSTOMER_ID
+        description: >
+          Unique key
+          for every flag FK.
+        data_tests:
+          - not_null
+
+      - name: FLAG_DATE
+        description: >
+              "date of the flag YYYY-MM-DD"
+        data_tests:
+          - not_null
+
+      - name: FLAG_ID
+        description: >
+          Unique key
+          for every flag PK
+        data_tests:
+          - not_null
+
+      - name: FLAG_REASON
+        description: >
+            "Description of suspicious behavior."
+
+      - name: OUTCOME
+        description: >
+                "Internal action, Assumption: the accepted values we 
+                can find inside Wise are only those. It describes the Internal
+                classification inside Wise"
+        data_tests:
+          - not_null
+          - accepted_values:
+            values: [
+              "pending_review",
+              "escaled",
+              "closed_no_action",
+              "closed_sar_filed"
+            ]
+
+      - name: TXN_ID
+        description: >
+            "FK, transaction ID"
+
+
+  # Dim customers
+  
+  - name: dim_customers
+    description: >
+      Customers a dimension really relevant.
+
+    columns:
+      - name: CUSTOMER_ID
+        description: >
+          PK, Unique key
+          for every CUSTOMER.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: CUSTOMER_TYPE
+        description: > 
+            "The sort of customer"
+        data_tests:
+          - accepted_values:
+            values: [
+              "business",
+              "personal"
+            ]
+
+
+      - name: ONBOARDING_DATE
+        description: >
+            "Date when the customer contract digital services by Wise YYYY-MM-DD"
+
+      - name: RISK_RATING
+        description: > 
+            "An internal clasification based on business criteria"
+        data_tests:
+          - accepted_values:
+            values: [
+              "low",
+              "high",
+              "medium"
+            ]
+
+
+# Dim SAR log
+  
+  - name: dim_sar_log
+    description: >
+      logs regarding with SAR.
+
+    columns:
+
+      - name: SAR_ID
+        description: >
+          Unique key
+          for every SAR.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: CUSTOMER_ID
+        description: >
+          Foreign key related with customers dim.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+
+      - name: SUBMISSION_DATE 
+        description: >
+              "date of the submission yyyy-mm-dd"
+        data_tests:
+          - not_null
+
+      - name: JURISDICTION
+        description: > 
+              ISO Key of the country where was made the submission
+
+      - name: STATUS
+        description: >
+              categorical field with status of Suspicious Activity report (the original data set)
+        data_tests:
+          - not_null
+          - accepted_values:
+            values: [
+              "submitted",
+              "acknowledged"
+              ]
+
+
+  #fct transactions
+
+  - name: fct_transactions
+    description: >
+      fact table. It consolidate cross-currency transactions
+      by customer and date. Includes information about the amount, the currency sended and the currency recieved.
+      Also he wave the status of this transaction (completed or failed)
+    
+    columns:
+      - name: TXN_ID
+        description: >
+          PK for every transaction.
+        data_tests:
+          - not_null
+          - unique
+
+      # CLAVE FORÁNEA: CUSTOMER
+
+      - name: CUSTOMER_ID
+        description: >
+          Foreign key related with customers dim.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+
+      - name: TXN_DATE
+        description: >
+          Transaction data (yyyy-mm-dd).
+        data_test:
+          - not_null
+
+      - name: SEND_CURRENCY
+        description: >
+          ISO currency code (Great Bitain Pounds, GBP) to express the country currency that was sent.
+        data_test:
+          - not_null
+
+      - name: RECEIVE_CURRENCY
+        description: >
+          ISO currency code to express the country currency that was recieved during the transaction (the transformation destiny)    
+        data_test:
+          - not_null
+      
+    # metrics
+
+      - name: AMOUNT_GBP
+        description: >
+          Total amount of gbp by transaction 
+          (GBP units).
+
+    # 
+      - name: STATUS
+        description: >
+          Categorical field about the transaction status
+        data_tests:
+          - accepted_values:
+            values: [
+              "completed",
+              "failed",
+              "returned",
+              "pending"
+            ]
