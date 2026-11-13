@@ -5,13 +5,14 @@
 
 
 -- Join cross-currency GBP transactions with customer information.
--- LEFT JOIN preserves transactions without a matching customer.
+-- LEFT JOIN preserves transactions without a matching customer. THe analysis object is the transaction so
+-- we are in the right path if we have several transactions allocated to those customers that have residency in the regulatory period.
 
-SELECT
-    t.*,
-    c.CUSTOMER_TYPE,
-    c.ONBOARDING_DATE,
-    c.RISK_RATING
-FROM {{ ref('psg_gbp_equal') }} AS t
-LEFT JOIN {{ ref('stg_customer') }} AS c
-    ON t.CUSTOMER_ID = c.CUSTOMER_ID
+
+SELECT DISTINCT t.*
+FROM {{ ref('psg_gbp_equal') }} t
+INNER JOIN {{ ref('stg_address') }} a
+    ON t.CUSTOMER_ID = a.CUSTOMER_ID
+WHERE a.ADDRESS_COUNTRY = 'GB'
+  AND t.TXN_DATE >= a.EFFECTIVE_FROM
+  AND (t.TXN_DATE < a.EFFECTIVE_TO OR a.EFFECTIVE_TO IS NULL)
