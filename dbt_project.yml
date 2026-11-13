@@ -39,19 +39,19 @@ models:
   dbt_rod_project:
 
     staging:
-      +database: MEDICINA
+      +database: CROSS_CURRENCY
       +schema: STAGING
       +materialized: table
       +tags: ["staging"]
 
     processing:
-      +database: MEDICINA
+      +database: CROSS_CURRENCY 
       +schema: PROCESSING
       +materialized: table
       +tags: ["processing"]
 
     mart:
-      +database: MEDICINA
+      +database: CROSS_CURRENCY
       +schema: MART
       +materialized: table
       +tags: ["mart"]
