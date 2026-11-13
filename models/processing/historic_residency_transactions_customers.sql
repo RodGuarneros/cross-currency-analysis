@@ -1,0 +1,1 @@
+-- Now we need the recidency validity period, and select only those transactions where this residency validity period is 
