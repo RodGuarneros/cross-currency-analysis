@@ -56,7 +56,7 @@ sources:
             description: >
               FK, transaction ID
 
-      - name: CUSTOMER_ADDRESS_HISTORY
+      - name: CUSTOMER_ADDRESSES
         description: >
           It contains the address_id for each customer and the
           customer_id asociated to this address. We have country key ISO abreviation

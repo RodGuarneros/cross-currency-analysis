@@ -1,9 +1,7 @@
 -- this is really importan we need to be careful with the qualitu of the customers
-
-
-SELECT
-    {{ clean_text('CUSTOMER_ID') }} AS CUSTOMER_ID,
-    {{ clean_lower('CUSTOMER_TYPE') }} AS CUSTOMER_TYPE,
-    {{ clean_date('ONBOARDING_DATE') }} AS ONBOARDING_DATE,
-    {{ clean_lower('RISK_RATING') }} AS RISK_RATING
-FROM {{ source('raw_cross_currency', 'CUSTOMERS') }}
+select
+    {{ clean_text("CUSTOMER_ID") }} as customer_id,
+    {{ clean_lower("CUSTOMER_TYPE") }} as customer_type,
+    {{ clean_date("ONBOARDING_DATE") }} as onboarding_date,
+    {{ clean_lower("RISK_RATING") }} as risk_rating
+from {{ source("raw_cross_currency", "CUSTOMERS") }}
