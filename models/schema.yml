@@ -1,3 +1,4 @@
+
 version: 2
 
 models:
@@ -80,7 +81,7 @@ models:
               arguments:
                 values:
                   - pending_review
-                  - escaled
+                  - escalated
                   - closed_no_action
                   - closed_sar_filed
 
